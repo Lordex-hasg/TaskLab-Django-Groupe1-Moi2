@@ -1,29 +1,67 @@
-from django.shortcuts import render, redirect, get_object_or_404
+"""Vues CRUD de l'application taches (TaskLab Django — Groupe 1).
+
+Chaque vue correspond à une URL nommée dans taches/urls.py :
+liste_taches, creer_tache, modifier_tache et supprimer_tache.
+"""
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from .models import Tache
+
 from .forms import TacheForm
+from .models import Tache
+
 
 def liste_taches(request):
+    """Affiche toutes les tâches, de la plus récente à la plus ancienne.
+
+    Template : taches/liste.html
+    Contexte : taches (QuerySet de Tache)
+    """
     taches = Tache.objects.all().order_by("-date_creation")
-    return render(request, "taches/liste.html", {"taches": taches})
+    contexte = {"taches": taches}
+    return render(request, "taches/liste.html", contexte)
+
 
 def creer_tache(request):
+    """Crée une nouvelle tâche.
+
+    GET  : affiche le formulaire vide.
+    POST : valide le formulaire ; si valide, enregistre la tâche et
+           redirige (HTTP 302) vers liste_taches, sinon réaffiche les erreurs.
+    Template : taches/form.html
+    Contexte : form (TacheForm), titre (titre de la page)
+    """
     form = TacheForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         form.save()
         return redirect("liste_taches")
-    return render(request, "taches/form.html", {"form": form, "titre": "Nouvelle tâche"})
+    contexte = {"form": form, "titre": "Nouvelle tâche"}
+    return render(request, "taches/form.html", contexte)
+
 
 def modifier_tache(request, pk):
+    """Modifie la tâche d'identifiant pk (HTTP 404 si elle n'existe pas).
+
+    GET  : affiche le formulaire prérempli.
+    POST : valide ; si valide, enregistre et redirige vers liste_taches.
+    Template : taches/form.html
+    Contexte : form (TacheForm lié à la tâche), titre (titre de la page)
+    """
     tache = get_object_or_404(Tache, pk=pk)
     form = TacheForm(request.POST or None, instance=tache)
     if request.method == "POST" and form.is_valid():
         form.save()
         return redirect("liste_taches")
-    return render(request, "taches/form.html", {"form": form, "titre": "Modifier la tâche"})
+    contexte = {"form": form, "titre": "Modifier la tâche"}
+    return render(request, "taches/form.html", contexte)
+
 
 @require_POST
 def supprimer_tache(request, pk):
+    """Supprime la tâche d'identifiant pk puis redirige vers liste_taches.
+
+    Accepte uniquement POST (@require_POST) : un GET renvoie HTTP 405,
+    ce qui évite qu'un simple lien supprime une tâche.
+    """
     tache = get_object_or_404(Tache, pk=pk)
     tache.delete()
     return redirect("liste_taches")

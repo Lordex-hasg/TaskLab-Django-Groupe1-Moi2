@@ -3,10 +3,10 @@
 {% block contenu %}
 <h1>Gestion des tâches</h1>
 <p class="filtres">Filtrer :
-  <a href="{% url 'liste_taches' %}">Toutes</a> |
-  <a href="{% url 'liste_taches' %}?statut=A_FAIRE">À faire</a> |
-  <a href="{% url 'liste_taches' %}?statut=EN_COURS">En cours</a> |
-  <a href="{% url 'liste_taches' %}?statut=TERMINEE">Terminée</a>
+  {% if statut_actif %}<a href="{% url 'liste_taches' %}">Toutes</a>{% else %}<strong>Toutes</strong>{% endif %}
+  {% for code, libelle in statuts %} |
+  {% if code == statut_actif %}<strong>{{ libelle }}</strong>{% else %}<a href="{% url 'liste_taches' %}?statut={{ code }}">{{ libelle }}</a>{% endif %}
+  {% endfor %}
 </p>
 <ul>{% for tache in taches %}
 <li><strong>{{ tache.titre }}</strong>

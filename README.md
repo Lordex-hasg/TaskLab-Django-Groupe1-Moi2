@@ -20,3 +20,5 @@ Accès : http://127.0.0.1:8000/ ; admin : /admin/ (créer un superuser si besoin
 Voir le document TP associé. Ce starter est volontairement incomplet :
 pas de filtre de statut, peu de tests, pas de version de livraison.
 Ne jamais publier une clé SECRET_KEY de production ; DEBUG=False en production.
+
+Test Codex

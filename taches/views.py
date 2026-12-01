@@ -9,15 +9,31 @@ from django.views.decorators.http import require_POST
 from .forms import TacheForm
 from .models import Tache
 
+# Codes de statut acceptés par le filtre ?statut= (A_FAIRE, EN_COURS, TERMINEE)
+STATUTS_VALIDES = [code for code, _ in Tache.STATUTS]
+
 
 def liste_taches(request):
-    """Affiche toutes les tâches, de la plus récente à la plus ancienne.
+    """Affiche les tâches, de la plus récente à la plus ancienne.
+
+    Filtre optionnel par statut (variante Groupe 1) :
+    ?statut=A_FAIRE, ?statut=EN_COURS ou ?statut=TERMINEE.
+    Si le paramètre est absent ou invalide, toutes les tâches sont affichées.
 
     Template : taches/liste.html
-    Contexte : taches (QuerySet de Tache)
+    Contexte : taches, statut_actif ("" si aucun filtre), statuts (Tache.STATUTS)
     """
     taches = Tache.objects.all().order_by("-date_creation")
-    contexte = {"taches": taches}
+    statut = request.GET.get("statut", "").strip()
+    if statut in STATUTS_VALIDES:
+        taches = taches.filter(statut=statut)
+    else:
+        statut = ""
+    contexte = {
+        "taches": taches,
+        "statut_actif": statut,
+        "statuts": Tache.STATUTS,
+    }
     return render(request, "taches/liste.html", contexte)
 
 

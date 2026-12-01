@@ -65,3 +65,35 @@ class TacheTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertFalse(Tache.objects.filter(pk=tache.pk).exists())
+
+    def test_titre_composé_espaces_rejeté(self):
+        response = self.client.post(
+            reverse("creer_tache"),
+            {
+                "titre": "   ",
+                "description": "",
+                "statut": "A_FAIRE",
+                "priorite": 2,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("titre", response.context["form"].errors)
+        self.assertFalse(Tache.objects.exists())
+
+    def test_filtre_liste_par_statut_en_cours(self):
+        en_cours = Tache.objects.create(
+            titre="Tâche actuellement en cours", statut="EN_COURS"
+        )
+        a_faire = Tache.objects.create(
+            titre="Tâche encore à faire", statut="A_FAIRE"
+        )
+
+        response = self.client.get(
+            f"{reverse('liste_taches')}?statut=EN_COURS"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, en_cours.titre)
+        self.assertNotContains(response, a_faire.titre)
+        self.assertEqual(response.context["statut_actif"], "EN_COURS")

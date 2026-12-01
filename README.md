@@ -126,3 +126,27 @@ Les fichiers suivants sont volontairement exclus du suivi Git dans `.gitignore` 
 - **`.env`** : contient les variables sensibles et secrets locaux (notamment `SECRET_KEY` et les paramètres propres à chaque environnement). Le versionner exposerait des informations confidentielles dans l'historique public.
 - **`.venv/` et `venv/`** : contiennent l'environnement virtuel Python et les paquets installés, qui sont volumineux et liés au système d'exploitation local. L'environnement est reproductible à tout moment via `requirements.txt`.
 - **`db.sqlite3`** : base de données binaire locale qui contient des données de test personnelles et provoque des conflits Git insolubles en travail collaboratif. La structure de la base est versionnée proprement grâce aux fichiers de migrations Django (`taches/migrations/`).
+
+---
+
+## Filtrer les tâches par statut
+
+La page d'accueil affiche les tâches de la plus récente à la plus ancienne. Le filtre se sélectionne depuis les liens en haut de la liste ou en ajoutant le paramètre `statut` à l'URL :
+
+| Statut | URL locale |
+| :--- | :--- |
+| Toutes les tâches | `http://127.0.0.1:8000/` |
+| À faire | `http://127.0.0.1:8000/?statut=A_FAIRE` |
+| En cours | `http://127.0.0.1:8000/?statut=EN_COURS` |
+| Terminée | `http://127.0.0.1:8000/?statut=TERMINEE` |
+
+Les valeurs acceptées correspondent aux codes de statut du modèle `Tache`. Un statut valide limite la liste aux tâches correspondantes; le lien **Toutes** retire le filtre. Si le paramètre est absent ou si sa valeur n'est pas reconnue, toutes les tâches sont affichées. Le filtre actif apparaît comme texte dans la barre de navigation. Si aucun résultat ne correspond, la page affiche « Aucune tâche. ».
+
+## Évolution des versions
+
+| Version | Évolution |
+| :--- | :--- |
+| `v1.0.0` | Première version stable de TaskLab (base du projet, TP 1 à TP 3). |
+| `v1.1.0` | Évolution fonctionnelle : filtre de la liste par statut (`A_FAIRE`, `EN_COURS`, `TERMINEE`), validation du titre dans `TacheForm` et tests de non-régression associés. |
+
+La version `v1.1.0` s'appuie sur la base `v1.0.0` et ajoute ces améliorations sans changer le principe des opérations CRUD.
